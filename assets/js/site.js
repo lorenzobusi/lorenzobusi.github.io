@@ -396,6 +396,24 @@
     $('#p-caption').textContent = w.caption || '[didascalia: durata, formato, dove è stato mostrato]';
     $('#p-text').textContent = w.text || '';
 
+    // varianti: loop muti affiancati, ciascuno con il suo nome
+    const vs = $('#variants');
+    if (vs) {
+      vs.querySelectorAll('.win').forEach(cleanup);
+      vs.replaceChildren();
+      const hasVar = !!(w.variants && w.variants.length);
+      $('#sec-variants').hidden = !hasVar;
+      if (hasVar) {
+        w.variants.forEach((v) => {
+          const fig = el('figure', 'var');
+          const box = el('div', 'win');
+          box.appendChild(video({ media: v.src, poster: v.poster }, true));
+          fig.append(box, el('figcaption', null, v.label));
+          vs.appendChild(fig);
+        });
+      }
+    }
+
     const pr = $('#process');
     pr.replaceChildren();
     const hasProcess = !!(w.process && w.process.length);
@@ -423,13 +441,21 @@
   }
 
   /* ---------- il disegno della patch ---------- */
+  // tre livelli: sotto la grana (tela fissa, si ridisegna solo se cambia la finestra),
+  // in mezzo i cavi (SVG che scorre con la pagina), sopra le sfere (tela fissa)
   const cv = $('#patch');
-  const ctx = cv.getContext('2d');
-  let VW = 0, VH = 0, DPR = 1;
+  const gctx = cv.getContext('2d');
+  const orb = el('canvas');
+  orb.id = 'orb';
+  orb.setAttribute('aria-hidden', 'true');
+  const ctx = orb.getContext('2d');
+  let VW = 0, VH = 0, DPR = 1, grainDirty = true;
   const resize = () => {
     DPR = Math.min(window.devicePixelRatio || 1, 2);
     VW = window.innerWidth; VH = window.innerHeight;
-    cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR);
+    cv.width = orb.width = Math.round(VW * DPR);
+    cv.height = orb.height = Math.round(VH * DPR);
+    grainDirty = true;
   };
   resize();
   window.addEventListener('resize', resize);
@@ -450,7 +476,7 @@
     g.putImageData(im, 0, 0);
     return c;
   }
-  const bgNoise = ctx.createPattern(noiseTile(256, 9), 'repeat');
+  const bgNoise = gctx.createPattern(noiseTile(256, 9), 'repeat');
   const off = el('canvas');
   const octx = off.getContext('2d');
   const sphNoise = [0, 1, 2, 3].map(() => octx.createPattern(noiseTile(192, 46), 'repeat'));
@@ -502,16 +528,6 @@
     octx.globalCompositeOperation = 'source-over';
     ctx.drawImage(off, 0, 0, size, size, x - R, y - R, size / DPR, size / DPR);
   }
-  function glow(x, y, r, a) {
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, 'rgba(254,3,4,' + a + ')');
-    g.addColorStop(0.35, 'rgba(254,3,4,' + a * 0.7 + ')');
-    g.addColorStop(1, 'rgba(254,3,4,0)');
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fe0304';
-    ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2); ctx.fill();
-  }
   const curve = (sx, sy, px, py) => [sx, sy, sx + (px - sx) * 0.55, sy, sx + (px - sx) * 0.45, py, px, py];
   const bez = (q, t) => {
     const u = 1 - t;
@@ -520,11 +536,69 @@
       u * u * u * q[1] + 3 * u * u * t * q[3] + 3 * u * t * t * q[5] + t * t * t * q[7]
     ];
   };
-  const stroke = (q) => { ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.bezierCurveTo(q[2], q[3], q[4], q[5], q[6], q[7]); ctx.stroke(); };
   function lightPort(p) {
     p.classList.add('lit');
     clearTimeout(p._lt);
     p._lt = setTimeout(() => p.classList.remove('lit'), 700);
+  }
+
+  /* ---------- i cavi: un SVG che scorre con la pagina ----------
+     Cavi, bus, trattini, testina e fondo bianco stanno qui, in coordinate della pagina:
+     scorrono insieme a pallini e titoli e restano attaccati anche mentre scorri.
+     Sulla tela fissa restano solo la grana e le sfere. */
+  const NS = 'http://www.w3.org/2000/svg';
+  const sv = (tag, at, parent) => {
+    const n = document.createElementNS(NS, tag);
+    for (const k in at) n.setAttribute(k, at[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+  const W = sv('svg', { id: 'wires', 'aria-hidden': 'true', focusable: 'false' });
+  cv.after(W);
+  W.after(orb); // le sfere stanno sopra i cavi, come se i cavi uscissero da sotto
+  const defs = sv('defs', {}, W);
+  const glowGrad = sv('radialGradient', { id: 'w-glow' }, defs);
+  [[0, 0.55], [0.35, 0.385], [1, 0]].forEach(([o, a]) => sv('stop', { offset: o, 'stop-color': '#fe0304', 'stop-opacity': a }, glowGrad));
+  const wPanel = sv('rect', { x: 0, y: 0, width: '100%', height: 0, fill: '#fff' }, W);
+  const LINE = { fill: 'none', stroke: 'rgba(0,0,0,0.45)', 'stroke-width': 1 };
+  const wCables = sv('path', LINE, W);
+  const wBus = sv('path', LINE, W);
+  const wProg = sv('path', { fill: 'none', stroke: 'rgba(254,3,4,0.85)', 'stroke-width': 2 }, W);
+  const wPulses = sv('g', {}, W);
+  const wGlows = sv('g', {}, W);
+  const setA = (n, k, v) => { if (n.getAttribute(k) !== v) n.setAttribute(k, v); };
+  const f1 = (n) => (Math.round(n * 10) / 10).toString();
+  const pathC = (q) => 'M' + f1(q[0]) + ' ' + f1(q[1]) + 'C' + f1(q[2]) + ' ' + f1(q[3]) + ' ' + f1(q[4]) + ' ' + f1(q[5]) + ' ' + f1(q[6]) + ' ' + f1(q[7]);
+  // bagliori: un piccolo vivaio di cerchi, riusati a ogni fotogramma
+  function glows(g, list) {
+    while (g.childNodes.length < list.length) {
+      const k = sv('g', {}, g);
+      sv('circle', { r: 16, fill: 'url(#w-glow)' }, k);
+      sv('circle', { r: 2.6, fill: '#fe0304' }, k);
+    }
+    [...g.childNodes].forEach((k, i) => {
+      const v = list[i];
+      setA(k, 'transform', v ? 'translate(' + f1(v[0]) + ' ' + f1(v[1]) + ')' : 'translate(-999 -999)');
+    });
+  }
+  // dimensioni del livello e fondo bianco (da [data-panel] in giù).
+  // Prima si misura tutto, poi si scrive: così il browser non ricalcola la pagina più volte per fotogramma.
+  function measureWires(Y) {
+    const foot = $('.site-foot'), panel = $('[data-panel]');
+    const H = Math.ceil((foot ? foot.getBoundingClientRect().bottom : document.body.getBoundingClientRect().bottom) + Y);
+    const top = panel ? panel.getBoundingClientRect().top + Y - (page === 'lavoro' ? 22 : 0) : H;
+    return { H, top, w: document.documentElement.clientWidth };
+  }
+  function writeWires(m, near, prog, far, sparks, marks) {
+    setA(W, 'height', String(m.H));
+    setA(W, 'viewBox', '0 0 ' + m.w + ' ' + m.H);
+    setA(wPanel, 'y', f1(m.top));
+    setA(wPanel, 'height', f1(Math.max(0, m.H - m.top)));
+    setA(wCables, 'd', near);
+    setA(wProg, 'd', prog);
+    setA(wBus, 'd', far);
+    glows(wPulses, sparks);
+    glows(wGlows, marks);
   }
 
   function drawHome(now, t, e, kick) {
@@ -539,11 +613,14 @@
     const R = s * 1.5;
     S.x = sx; S.y = sy; S.r = s;
 
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+    // tutto in coordinate della pagina: rect + scroll
+    const X = window.scrollX, Y = window.scrollY;
+    const mw = measureWires(Y);
     const featPorts = $$('.feat .port');
     const rowPorts = $$('.row .port');
-    if (!mobile) featPorts.forEach((p) => { const c = ctr(p); stroke(curve(sx, sy, c.x, c.y)); });
+    let near = '', far = '';
+    const marks = [], sparks = [];
+    if (!mobile) featPorts.forEach((p) => { const c = ctr(p); near += pathC(curve(sx + X, sy + Y, c.x + X, c.y + Y)); });
 
     const busPorts = mobile ? featPorts.concat(rowPorts) : rowPorts;
     const bp = busPorts.map(ctr);
@@ -551,26 +628,24 @@
       const bx = bp[0].x - (mobile ? 22 : 36);
       const last = bp[bp.length - 1].y;
       const lf = !mobile && featPorts.length ? ctr(featPorts[featPorts.length - 1]) : null;
-      ctx.beginPath();
+      let top;
       if (lf) {
         // computer: il bus si stacca dal cavo dell'ultimo lavoro in evidenza
         // e scende dritto all'archivio, in colonna con le porte
         const q = curve(sx, sy, lf.x, lf.y);
         let lo = 0, hi = 1;
         for (let k = 0; k < 20; k++) { const m = (lo + hi) / 2; if (bez(q, m)[0] < bx) lo = m; else hi = m; }
-        ctx.moveTo(bx, bez(q, hi)[1]);
+        top = bez(q, hi)[1];
       } else {
-        const top = Math.max(sy + 60, bp[0].y - (mobile ? 50 : 120));
-        ctx.moveTo(sx, sy);
-        ctx.bezierCurveTo(sx + (bx - sx) * 0.8, sy + 30, bx, top - Math.min(190, (top - sy) * 0.6), bx, top);
+        top = Math.max(sy + 60, bp[0].y - (mobile ? 50 : 120));
+        near += pathC([sx + X, sy + Y, sx + (bx - sx) * 0.8 + X, sy + 30 + Y, bx + X, top - Math.min(190, (top - sy) * 0.6) + Y, bx + X, top + Y]);
       }
-      ctx.lineTo(bx, last);
-      bp.forEach((p) => { ctx.moveTo(bx, p.y); ctx.lineTo(p.x, p.y); });
-      ctx.stroke();
+      far += 'M' + f1(bx + X) + ' ' + f1(top + Y) + 'V' + f1(last + Y);
+      bp.forEach((p) => { far += 'M' + f1(bx + X) + ' ' + f1(p.y + Y) + 'H' + f1(p.x + X); });
 
       if (last > 0 && bp[0].y < VH) {
         const y = Math.min(Math.max(VH * 0.5, bp[0].y), last);
-        glow(bx, y, 16, 0.55);
+        marks.push([bx + X, y + Y]);
         let act = 0;
         bp.forEach((p, i) => { if (p.y <= y + 2) act = i; });
         busPorts.forEach((p, i) => p.parentElement.classList.toggle('on', i === act));
@@ -586,9 +661,10 @@
       const ease = kk < 0.5 ? 2 * kk * kk : 1 - ((-2 * kk + 2) ** 2) / 2;
       const c = ctr(pl.port);
       const [x, y] = bez(curve(sx, sy, c.x, c.y), ease);
-      glow(x, y, 16, 0.55);
+      sparks.push([x + X, y + Y]);
       return true;
     });
+    writeWires(mw, near, '', far, sparks, marks);
 
     sphere(sx, sy, R, t);
     if (sy + R > 0 && sy - R < VH) {
@@ -606,45 +682,43 @@
     if (!m) return;
     const a = ctr(m);
     const sx = a.x, sy = a.y;
+    const X = window.scrollX, Y = window.scrollY;
+    const mw = measureWires(Y);
+    const R = (16 + 8 * e) * 1.5 * (1 + amp * 0.9 * kick);
     const marks = $$('.mark-wrap > .port').filter((p) => p.offsetParent !== null);
     const mp = marks.map(ctr);
+    let line = '', prog = '';
+    const spots = [];
     if (mp.length) {
       const last = mp[mp.length - 1].y;
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = 'rgba(0,0,0,0.45)';
-      ctx.beginPath();
-      ctx.moveTo(sx, sy); ctx.lineTo(sx, last);
-      mp.forEach((p) => { ctx.moveTo(sx, p.y); ctx.lineTo(p.x, p.y); });
-      ctx.stroke();
+      line = 'M' + f1(sx + X) + ' ' + f1(sy + Y) + 'V' + f1(last + Y);
+      mp.forEach((p) => { line += 'M' + f1(sx + X) + ' ' + f1(p.y + Y) + 'H' + f1(p.x + X); });
       const y = Math.min(Math.max(VH * 0.55, sy), last);
-      if (y > -40 && y < VH + 40) {
-        ctx.strokeStyle = 'rgba(254,3,4,0.85)';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(sx, Math.max(sy, -10)); ctx.lineTo(sx, y); ctx.stroke();
-        glow(sx, y, 16, 0.55);
-      }
+      prog = 'M' + f1(sx + X) + ' ' + f1(sy + Y) + 'V' + f1(y + Y);
+      spots.push([sx + X, y + Y]);
       let lit = 0;
       marks.forEach((p, i) => { const on = mp[i].y <= y + 2; p.classList.toggle('on', on); if (on) lit++; });
       if (lit !== lastAct) { if (lastAct !== -1 && lit > 0) Sound.tick(lit - 1, 1); lastAct = lit; }
     }
-    sphere(sx, sy, (16 + 8 * e) * 1.5 * (1 + amp * 0.9 * kick), t);
+    writeWires(mw, line, prog, '', [], spots);
+    sphere(sx, sy, R, t);
   }
 
   function frame(now) {
     requestAnimationFrame(frame);
     const t = (now - t0) / 1000;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    // grana appena percettibile sul grigio, ferma
-    ctx.fillStyle = bgNoise;
-    ctx.fillRect(0, 0, cv.width, cv.height);
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    // da qui in giù: fondo bianco, più ordine
-    const panel = $('[data-panel]');
-    if (panel) {
-      const top = panel.getBoundingClientRect().top - (page === 'lavoro' ? 22 : 0);
-      if (top < VH) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, Math.max(0, top), VW, VH - Math.max(0, top)); }
+    // grana appena percettibile sul grigio, ferma: si ridisegna solo quando cambia la finestra
+    if (grainDirty) {
+      grainDirty = false;
+      gctx.setTransform(1, 0, 0, 1, 0, 0);
+      gctx.clearRect(0, 0, cv.width, cv.height);
+      gctx.fillStyle = bgNoise;
+      gctx.fillRect(0, 0, cv.width, cv.height);
     }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, orb.width, orb.height);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    // il fondo bianco (da [data-panel] in giù) ora lo disegna l'SVG dei cavi, che scorre con la pagina
     const br = reduce ? 0.5 : 0.5 - 0.5 * Math.cos(t * Math.PI / 2);
     const e = br * br * (3 - 2 * br);
     if (!reduce) {
