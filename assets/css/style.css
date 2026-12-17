@@ -251,7 +251,7 @@ ul, ol { list-style: none; }
 .row.on::after { transform: scaleX(1); }
 .row .t { font-size: 26px; font-weight: 700; font-stretch: 112%; transition: transform 0.5s var(--ease); }
 .row:hover .t, .row.on .t { transform: translateX(8px); }
-.row .c { font-size: 13px; color: var(--mute); white-space: nowrap; }
+.row .c { flex: none; font-size: 13px; color: var(--mute); white-space: nowrap; }
 
 /* ---------- contatti ---------- */
 .site-foot {
@@ -308,6 +308,16 @@ ul, ol { list-style: none; }
   font-stretch: 125%;
   letter-spacing: -0.03em;
 }
+/* sottotitolo sotto il titolo, più piccolo e leggero */
+.p-sub {
+  display: block;
+  margin-top: 0.16em;
+  font-size: 0.4em;
+  line-height: 1.05;
+  font-weight: 400;
+  font-stretch: 100%;
+  letter-spacing: -0.015em;
+}
 .meta {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -321,6 +331,39 @@ ul, ol { list-style: none; }
 .stage { margin-top: 44px; }
 .stage .win { width: 100%; view-transition-name: work-stage; }
 .stage .win > video { object-fit: contain; }
+/* audio del video: comando in basso a sinistra, come "Suono" nella testata */
+.stage .win.has-audio { cursor: pointer; }
+.audio-btn {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px 7px 10px;
+  border: 0;
+  background: rgba(0, 0, 0, 0.5);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.audio-btn .dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #fff;
+  transition: background 0.3s, box-shadow 0.3s;
+}
+.audio-btn .st { font-weight: 500; opacity: 0.75; }
+.audio-btn[aria-pressed="true"] .dot { background: var(--red); box-shadow: 0 0 10px 3px rgba(254, 3, 4, 0.5); }
+.audio-btn:hover { color: var(--red); }
+.audio-btn:focus-visible { outline-offset: 2px; }
 .p-caption { margin-top: 10px; font-size: 12px; color: var(--mute); }
 
 .p-sec {
@@ -344,6 +387,11 @@ ul, ol { list-style: none; }
 .next-t { font-size: clamp(40px, 6vw, 72px); line-height: 0.9; font-weight: 780; font-stretch: 125%; letter-spacing: -0.03em; transition: color 0.3s; }
 .next-link:hover .next-t { color: var(--red); }
 .next-link:hover .win::after { opacity: 1; }
+/* computer: un titolo di una sola parola lunga non esce dalla sua colonna */
+@media (min-width: 901px) {
+  .next-link > span:last-child { flex: 1 1 0; container-type: inline-size; }
+  .next-t { font-size: min(clamp(40px, 6vw, 72px), 12.5cqi); }
+}
 
 /* ---------- TELEFONO ---------- */
 @media (max-width: 900px) {
