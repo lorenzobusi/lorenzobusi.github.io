@@ -441,7 +441,8 @@
   function sphere(x, y, R, t) {
     if (y + R < 0 || y - R > VH) return;
     const size = Math.ceil(2 * R * DPR) + 2;
-    if (off.width < size) { off.width = size; off.height = size; }
+    // la tela d'appoggio nasce 300×150: va allargata anche in altezza, o la sfera resta tagliata
+    if (off.width < size || off.height < size) { const n = Math.max(size, off.width); off.width = n; off.height = n; }
     octx.setTransform(1, 0, 0, 1, 0, 0);
     octx.clearRect(0, 0, size, size);
     octx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -507,11 +508,21 @@
     const bp = busPorts.map(ctr);
     if (bp.length) {
       const bx = bp[0].x - (mobile ? 22 : 36);
-      const top = Math.max(sy + 60, bp[0].y - (mobile ? 50 : 120));
       const last = bp[bp.length - 1].y;
+      const lf = !mobile && featPorts.length ? ctr(featPorts[featPorts.length - 1]) : null;
       ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.bezierCurveTo(sx + (bx - sx) * 0.8, sy + 30, bx, top - Math.min(190, (top - sy) * 0.6), bx, top);
+      if (lf) {
+        // computer: il bus si stacca dal cavo dell'ultimo lavoro in evidenza
+        // e scende dritto all'archivio, in colonna con le porte
+        const q = curve(sx, sy, lf.x, lf.y);
+        let lo = 0, hi = 1;
+        for (let k = 0; k < 20; k++) { const m = (lo + hi) / 2; if (bez(q, m)[0] < bx) lo = m; else hi = m; }
+        ctx.moveTo(bx, bez(q, hi)[1]);
+      } else {
+        const top = Math.max(sy + 60, bp[0].y - (mobile ? 50 : 120));
+        ctx.moveTo(sx, sy);
+        ctx.bezierCurveTo(sx + (bx - sx) * 0.8, sy + 30, bx, top - Math.min(190, (top - sy) * 0.6), bx, top);
+      }
       ctx.lineTo(bx, last);
       bp.forEach((p) => { ctx.moveTo(bx, p.y); ctx.lineTo(p.x, p.y); });
       ctx.stroke();
