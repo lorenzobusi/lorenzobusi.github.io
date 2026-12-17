@@ -95,19 +95,55 @@
   /* ---------- video: partono solo quando si vedono ---------- */
   const vIO = hasIO ? new IntersectionObserver((es) => es.forEach((e) => {
     const v = e.target;
-    if (e.isIntersecting && !reduce) v.play().catch(() => {}); else v.pause();
+    if (e.isIntersecting && !reduce) play(v); else v.pause();
   }), { rootMargin: '120px' }) : null;
 
-  function video(w) {
+  // se il browser non lascia partire un video con l'audio, riparte muto e il comando lo segnala
+  function play(v) {
+    v.play().catch(() => {
+      if (v.muted) return;
+      v.muted = true;
+      if (v._sync) v._sync();
+      v.play().catch(() => {});
+    });
+  }
+
+  // full = il video intero della pagina del lavoro; altrimenti l'anteprima leggera
+  function video(w, full) {
     const v = el('video');
     v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'metadata';
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
     if (w.poster) v.poster = w.poster;
-    v.src = w.media;
+    v.src = full ? w.media : (w.preview || w.media);
     if (vIO) vIO.observe(v); else if (!reduce) v.autoplay = true;
     return v;
   }
-  const media = (w, i) => (w.media ? video(w) : phCanvas(w.ph != null ? w.ph : i % 3, i));
+  const fullTitle = (w) => (w.subtitle ? w.title + ' / ' + w.subtitle : w.title);
+  const media = (w, i, full) => (w.media ? video(w, full) : phCanvas(w.ph != null ? w.ph : i % 3, i));
+
+  /* ---------- audio del video nella pagina del lavoro ---------- */
+  // parte con l'audio quando il browser lo permette (di solito se ci arrivi con un clic dal sito);
+  // altrimenti parte muto e basta un clic sul video o su "Audio" per sentirlo
+  function audioStage(box, v) {
+    if (store.get('audio') !== '0') { v.muted = false; v.removeAttribute('muted'); }
+    const b = el('button', 'audio-btn');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Audio del video');
+    const st = el('span', 'st');
+    b.append(el('span', 'dot'), document.createTextNode('Audio'), st);
+    const sync = () => { b.setAttribute('aria-pressed', v.muted ? 'false' : 'true'); st.textContent = v.muted ? 'off' : 'on'; };
+    const toggle = () => {
+      v.muted = !v.muted;
+      store.set('audio', v.muted ? '0' : '1');
+      sync();
+      if (!v.muted && v.paused) v.play().catch(() => {});
+    };
+    v._sync = sync;
+    sync();
+    box.appendChild(b);
+    box.classList.add('has-audio');
+    box.onclick = toggle;
+  }
   function cleanup(box) {
     [...box.children].forEach((n) => {
       if (n.tagName === 'CANVAS') { PH.all.delete(n); PH.vis.delete(n); if (phIO) phIO.unobserve(n); }
@@ -276,7 +312,7 @@
       const i = WORKS.indexOf(w);
       const a = el('a', 'feat');
       a.href = 'lavoro.html#' + w.slug;
-      a.setAttribute('aria-label', w.title + ', ' + w.cat);
+      a.setAttribute('aria-label', fullTitle(w) + ', ' + w.cat);
       const wn = win(w, i);
       const txt = el('span', 'txt');
       const t = el('span', 't', w.title);
@@ -298,7 +334,7 @@
       const a = el('a', 'row');
       a.href = 'lavoro.html#' + w.slug;
       a.dataset.i = i;
-      a.setAttribute('aria-label', w.title + ', ' + w.cat);
+      a.setAttribute('aria-label', fullTitle(w) + ', ' + w.cat);
       const t = el('span', 't', w.title);
       a.append(el('span', 'port'), t, el('span', 'c', w.cat));
       a.addEventListener('pointerenter', () => { hoverRow = a; });
@@ -329,7 +365,7 @@
     setPane._t = setTimeout(() => {
       cleanup(box);
       box.replaceChildren(media(w, i));
-      $('#pane .pane-t').textContent = w.title;
+      $('#pane .pane-t').textContent = fullTitle(w);
       $('#pane .pane-c').textContent = w.cat;
       box.classList.remove('swap');
     }, 180);
@@ -341,17 +377,22 @@
     let i = WORKS.findIndex((w) => w.slug === slug);
     if (i < 0) i = 0;
     const w = WORKS[i];
-    document.title = w.title + ' — Lorenzo Busicchia';
+    document.title = fullTitle(w) + ' — Lorenzo Busicchia';
     $('#p-cat').textContent = w.cat;
     $('#p-title').textContent = w.title;
+    if (w.subtitle) $('#p-title').appendChild(el('span', 'p-sub', w.subtitle));
     $('#m-year').textContent = w.year || '—';
     $('#m-type').textContent = w.type || '—';
     $('#m-tools').textContent = w.tools || '—';
     $('#m-role').textContent = w.role || '—';
     const st = $('#stage');
     cleanup(st);
-    st.replaceChildren(media(w, i));
-    st.setAttribute('aria-label', w.title);
+    st.replaceChildren(media(w, i, true));
+    st.classList.remove('has-audio');
+    st.onclick = null;
+    if (w.media && w.audio) audioStage(st, st.querySelector('video'));
+    st.setAttribute('aria-label', fullTitle(w));
+    st.setAttribute('role', w.media && w.audio ? 'group' : 'img');
     $('#p-caption').textContent = w.caption || '[didascalia: durata, formato, dove è stato mostrato]';
     $('#p-text').textContent = w.text || '';
 

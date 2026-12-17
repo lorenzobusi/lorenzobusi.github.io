@@ -5,29 +5,38 @@
    si costruiscono da qui.
 
    slug      nome nell'indirizzo (minuscole, numeri, trattini)
-   title     titolo
+   title     titolo (breve: è quello che compare nelle liste)
+   subtitle  facoltativo: sottotitolo, compare sotto il titolo nella pagina del lavoro
    cat       categoria breve
    featured  true = compare nei 4 in evidenza in alto
-   media     video in loop (mp4) — lascia null se non c'è ancora
+   media     il video intero (mp4), usato nella pagina del lavoro — null se non c'è ancora
+   preview   facoltativo: un loop corto e leggero (senza audio) per home e archivio;
+             se manca, anche lì si usa "media"
    poster    fotogramma mostrato mentre il video carica
+   audio     true = nella pagina del lavoro il video si sente (con il comando Audio on/off);
+             in home e nell'archivio resta sempre muto
    ph        se manca il video: animazione provvisoria 0, 1 o 2
-   year, type, tools, role, text, credits: per la pagina del lavoro
+   year, type, tools, role, caption, text, credits: per la pagina del lavoro
    process   facoltativo: immagini del processo [{ src: 'assets/img/…', alt: '…' }]
              lascialo vuoto [] e la sezione Processo non compare
 
-   ✏️ I lavori 04–08 e i testi tra [ ] sono segnaposto.
+   ✏️ Interactive Canvas, Virtual Archive, i lavori 04–07 e i testi tra [ ] sono segnaposto.
    ========================================================= */
 window.WORKS = [
   {
-    slug: 'digital-sculpture',
-    title: 'Digital Sculpture',
-    cat: '3D / Motion',
+    slug: 'spectrogram',
+    title: 'Spectrogram',
+    subtitle: 'The sounds of Egypt',
+    cat: 'Generative / Audio',
     featured: true,
-    media: 'assets/video/pietro-169.mp4',
-    poster: 'assets/video/pietro-169.jpg',
-    year: '[anno]', type: '[video, installazione…]', tools: '[software usati]', role: '[cosa hai fatto tu]',
-    text: "[Due o tre righe: l'idea, il contesto, cosa succede a chi lo guarda.]",
-    credits: ['[nome, ruolo]'],
+    media: 'assets/video/canto-di-fumo-2.mp4',
+    preview: 'assets/video/canto-di-fumo-2-anteprima.mp4',
+    poster: 'assets/video/canto-di-fumo-2.jpg',
+    audio: true,
+    year: '[anno]', type: '[tipo]', tools: '[software usati]', role: '[ruolo]',
+    caption: 'Video 16:9, 1′10″, audio stereo',
+    text: '[Descrizione del lavoro.]',
+    credits: ['[registrazioni da xeno-canto: autori e licenze]'],
     process: []
   },
   {
@@ -48,18 +57,8 @@ window.WORKS = [
     year: '[anno]', type: '[tipo]', tools: '[software usati]', role: '[ruolo]',
     text: '[Descrizione del lavoro.]', credits: [], process: []
   },
-  {
-    slug: 'lavoro-04',
-    title: 'Lavoro 04',
-    cat: 'Da definire',
-    featured: true,
-    media: 'assets/video/lore-169.mp4',
-    poster: 'assets/video/lore-169.jpg',
-    year: '[anno]', type: '[tipo]', tools: '[software usati]', role: '[ruolo]',
-    text: '[Descrizione del lavoro.]', credits: [], process: []
-  },
+  { slug: 'lavoro-04', title: 'Lavoro 04', cat: 'Da definire', featured: true, media: null, ph: 0, year: '[anno]', type: '[tipo]', tools: '[software usati]', role: '[ruolo]', text: '[Descrizione del lavoro.]', credits: [], process: [] },
   { slug: 'lavoro-05', title: 'Lavoro 05', cat: 'Da definire', media: null, ph: 1, year: '[anno]', type: '[tipo]', tools: '[software usati]', role: '[ruolo]', text: '[Descrizione del lavoro.]', credits: [], process: [] },
   { slug: 'lavoro-06', title: 'Lavoro 06', cat: 'Da definire', media: null, ph: 2, year: '[anno]', type: '[tipo]', tools: '[software usati]', role: '[ruolo]', text: '[Descrizione del lavoro.]', credits: [], process: [] },
-  { slug: 'lavoro-07', title: 'Lavoro 07', cat: 'Da definire', media: null, ph: 0, year: '[anno]', type: '[tipo]', tools: '[software usati]', role: '[ruolo]', text: '[Descrizione del lavoro.]', credits: [], process: [] },
-  { slug: 'lavoro-08', title: 'Lavoro 08', cat: 'Da definire', media: null, ph: 1, year: '[anno]', type: '[tipo]', tools: '[software usati]', role: '[ruolo]', text: '[Descrizione del lavoro.]', credits: [], process: [] }
+  { slug: 'lavoro-07', title: 'Lavoro 07', cat: 'Da definire', media: null, ph: 0, year: '[anno]', type: '[tipo]', tools: '[software usati]', role: '[ruolo]', text: '[Descrizione del lavoro.]', credits: [], process: [] }
 ];
