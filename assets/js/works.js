@@ -15,6 +15,8 @@
    poster    fotogramma mostrato mentre il video carica
    audio     true = nella pagina del lavoro il video si sente (con il comando Audio on/off);
              in home e nell'archivio resta sempre muto
+   variants  facoltativo: altre versioni [{ src: 'assets/video/….mp4', poster: '….jpg', label: 'nome' }]
+             compaiono come loop muti nella sezione Varianti della pagina del lavoro
    ph        se manca il video: animazione provvisoria 0, 1 o 2
    year, type, tools, role, caption, text, credits: per la pagina del lavoro
    process   facoltativo: immagini del processo [{ src: 'assets/img/…', alt: '…' }]
@@ -33,10 +35,28 @@ window.WORKS = [
     preview: 'assets/video/canto-di-fumo-2-anteprima.mp4',
     poster: 'assets/video/canto-di-fumo-2.jpg',
     audio: true,
+    variants: [
+      { src: 'assets/video/spectrogram-notturno.mp4', poster: 'assets/video/spectrogram-notturno.jpg', label: 'Notturno' },
+      { src: 'assets/video/spectrogram-inchiostro.mp4', poster: 'assets/video/spectrogram-inchiostro.jpg', label: 'Inchiostro' },
+      { src: 'assets/video/spectrogram-brina.mp4', poster: 'assets/video/spectrogram-brina.jpg', label: 'Brina' }
+    ],
     year: '[anno]', type: '[tipo]', tools: '[software usati]', role: '[ruolo]',
     caption: 'Video 16:9, 1′10″, audio stereo',
     text: '[Descrizione del lavoro.]',
-    credits: ['[registrazioni da xeno-canto: autori e licenze]'],
+    credits: [
+      'Registrazioni da xeno-canto.org, licenza CC BY-NC-SA 4.0: ridotte a mono, filtrate sotto i 120 Hz, normalizzate e tagliate in frammenti',
+      'Sahara · Stanislas Wroza (XC1098182, XC1098186, XC1098263, XC1098280)',
+      'Sahara · Guido O. Keijl (XC1102950, XC1102984)',
+      'Sahara · maudoc (XC529746, XC530114)',
+      'Sahara · Sven Normant (XC890131, XC890149)',
+      'Sahara · Pere Josa (XC916037, XC916854)',
+      'Sahara · Lars Lachmann (XC1045382)',
+      'Sahara · Peter Alfrey (XC409762)',
+      'Sahara · Geoffrey Monchaux (XC454909)',
+      'Nilo · Gabriel Leite (XC700147, XC700150, XC700156, XC700160, XC700164)',
+      'Nilo · Robson Silva e Silva (XC331071, XC331075)',
+      'Nilo · Remco Hofland (XC537244)'
+    ],
     process: []
   },
   {
