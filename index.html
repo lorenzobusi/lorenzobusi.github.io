@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lorenzo Busicchia — New media artist</title>
+  <meta name="description" content="Lorenzo Busicchia, new media artist: data visualization, grafica generativa, patch e installazioni interattive.">
+  <meta name="theme-color" content="#dedede">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="home">
+  <canvas id="patch" aria-hidden="true"></canvas>
+
+  <header class="site-head">
+    <a class="brand" href="index.html">Lorenzo Busicchia</a>
+    <nav aria-label="Menu">
+      <a href="#archivio">Works</a>
+      <a href="#contatti">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-left">
+        <div class="sphere-anchor" aria-hidden="true"></div>
+        <h1 class="name">Lorenzo<br>Busicchia</h1>
+      </div>
+      <div class="hero-right">
+        <nav class="feat-list" id="feat-list" aria-label="Lavori in evidenza"></nav>
+        <p class="tagline">New media artist</p>
+      </div>
+    </section>
+
+    <section class="archive" id="archivio" data-panel>
+      <div class="pane" id="pane" aria-hidden="true">
+        <div class="win"></div>
+        <p class="pane-t"></p>
+        <p class="pane-c"></p>
+      </div>
+      <div>
+        <div class="arch-head">
+          <h2 class="label">Archivio</h2>
+          <span class="hint">Passa sopra per l'anteprima</span>
+        </div>
+        <nav class="arch-list" id="arch-list" aria-label="Tutti i lavori"></nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot" id="contatti">
+    <div class="contact">
+      <h2>Scrivimi</h2>
+      <ul>
+        <!-- ✏️ manca il link a Instagram -->
+        <li><a href="mailto:Lorenzobusi03@gmail.com">Lorenzobusi03@gmail.com</a></li>
+        <li><a href="#">Instagram</a></li>
+      </ul>
+    </div>
+    <div class="foot-line"><span>© 2026 Lorenzo Busicchia</span><span>New media artist</span></div>
+  </footer>
+
+  <script src="assets/js/works.js"></script>
+  <script src="assets/js/site.js"></script>
+</body>
+</html>
