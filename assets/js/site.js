@@ -357,17 +357,13 @@
 
     const pr = $('#process');
     pr.replaceChildren();
-    if (w.process && w.process.length) {
+    const hasProcess = !!(w.process && w.process.length);
+    $('#sec-process').hidden = !hasProcess;
+    if (hasProcess) {
       w.process.forEach((p) => {
         const im = el('img');
         im.src = p.src; im.alt = p.alt || ''; im.loading = 'lazy';
         pr.appendChild(im);
-      });
-    } else {
-      [['3 / 4', 'Still verticale'], ['16 / 9', 'Screenshot della patch'], ['1 / 1', 'Allestimento']].forEach(([ar, l]) => {
-        const d = el('div', 'slot', l);
-        d.style.aspectRatio = ar;
-        pr.appendChild(d);
       });
     }
     const cr = $('#p-credits');
@@ -558,7 +554,7 @@
     if (!m) return;
     const a = ctr(m);
     const sx = a.x, sy = a.y;
-    const marks = $$('.mark-wrap > .port');
+    const marks = $$('.mark-wrap > .port').filter((p) => p.offsetParent !== null);
     const mp = marks.map(ctr);
     if (mp.length) {
       const last = mp[mp.length - 1].y;

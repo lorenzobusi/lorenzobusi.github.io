@@ -324,6 +324,7 @@ ul, ol { list-style: none; }
   gap: 24px;
   margin-top: 80px;
 }
+.p-sec > h2 { align-self: start; }
 .p-text { max-width: 620px; font-size: clamp(19px, 2vw, 24px); line-height: 1.35; font-weight: 500; }
 .p-credits { font-size: 16px; line-height: 1.6; }
 

@@ -12,7 +12,8 @@
    poster    fotogramma mostrato mentre il video carica
    ph        se manca il video: animazione provvisoria 0, 1 o 2
    year, type, tools, role, text, credits: per la pagina del lavoro
-   process   immagini del processo: [{ src: 'assets/img/…', alt: '…' }]
+   process   facoltativo: immagini del processo [{ src: 'assets/img/…', alt: '…' }]
+             lascialo vuoto [] e la sezione Processo non compare
 
    ✏️ I lavori 04–08 e i testi tra [ ] sono segnaposto.
    ========================================================= */
