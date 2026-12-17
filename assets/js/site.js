@@ -70,8 +70,8 @@
           p.vx += (ax - p.x) * 0.0011 - (p.y - ay) * 0.0022 + (Math.random() - 0.5) * 0.0035;
           p.vy += (ay - p.y) * 0.0011 + (p.x - ax) * 0.0022 + (Math.random() - 0.5) * 0.0035;
           p.vx *= 0.96; p.vy *= 0.96;
-          p.x = Math.min(1, Math.max(0, p.x + p.vx));
-          p.y = Math.min(1, Math.max(0, p.y + p.vy));
+          p.x = (p.x + p.vx + 1) % 1;
+          p.y = (p.y + p.vy + 1) % 1;
         }
         g.fillRect(p.x * w - 0.8 * u, p.y * h - 0.8 * u, 1.6 * u, 1.6 * u);
       });
@@ -258,6 +258,7 @@
     const b = el('button', 'sound-btn');
     b.type = 'button';
     b.setAttribute('aria-pressed', Sound.on ? 'true' : 'false');
+    b.setAttribute('aria-label', 'Suono');
     b.append(el('span', 'dot'), document.createTextNode('Suono'), el('span', 'st', Sound.on ? 'on' : 'off'));
     b.addEventListener('click', () => {
       Sound.set(!Sound.on);

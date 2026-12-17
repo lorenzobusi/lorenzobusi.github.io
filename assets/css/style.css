@@ -100,6 +100,7 @@ ul, ol { list-style: none; }
   cursor: pointer;
 }
 .sound-btn .dot {
+  flex: none;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -326,9 +327,9 @@ ul, ol { list-style: none; }
 .p-text { max-width: 620px; font-size: clamp(19px, 2vw, 24px); line-height: 1.35; font-weight: 500; }
 .p-credits { font-size: 16px; line-height: 1.6; }
 
-.process { display: flex; gap: 24px; margin-top: 20px; }
-.process > * { height: 272px; flex: none; background: #cbcbcb; }
-.process img { height: 272px; width: auto; object-fit: cover; }
+.process { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 20px; }
+.process > * { height: clamp(150px, 21vw, 272px); flex: none; max-width: 100%; background: #cbcbcb; }
+.process img { height: clamp(150px, 21vw, 272px); width: auto; object-fit: cover; }
 .process .slot { display: flex; align-items: flex-end; padding: 10px; font-size: 12px; color: #333; }
 
 .next { margin-top: 90px; }
@@ -377,6 +378,21 @@ ul, ol { list-style: none; }
   .process > *, .process img { height: auto; width: 100%; }
   .next-link { flex-direction: column; align-items: flex-start; gap: 16px; }
   .next-link .win { width: 100%; }
+}
+
+/* ---------- TELEFONI PICCOLI ---------- */
+@media (max-width: 480px) {
+  .p-title { font-size: 11vw; font-stretch: 100%; letter-spacing: -0.02em; }
+  .next-t { font-size: 9.5vw; font-stretch: 100%; }
+  .contact h2 { font-size: 13vw; }
+}
+@media (max-width: 400px) {
+  .site-head { padding-top: 20px; }
+  .brand { font-size: 12px; }
+  .site-head nav { gap: 12px; }
+  .site-head nav a { font-size: 12px; }
+  .sound-btn { font-size: 0; gap: 0; padding: 8px; margin: -8px; }
+  .sound-btn .dot { width: 10px; height: 10px; }
 }
 
 /* ---------- movimento ridotto ---------- */
