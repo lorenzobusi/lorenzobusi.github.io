@@ -180,6 +180,11 @@ ul, ol { list-style: none; }
   font-stretch: 125%;
   letter-spacing: -0.025em;
 }
+/* computer: il nome non esce mai dalla sua colonna (così il bus non lo taglia) */
+@media (min-width: 901px) {
+  .hero-left { container-type: inline-size; }
+  .name { font-size: min(clamp(48px, 7.2vw, 104px), 16.6cqi); }
+}
 .hero-right { display: flex; flex-direction: column; gap: 28px; }
 .feat-list { display: flex; flex-direction: column; gap: 26px; margin-top: 4px; }
 .feat {
